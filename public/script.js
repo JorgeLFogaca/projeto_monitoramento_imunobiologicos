@@ -1,5 +1,17 @@
 const socket = io();
 
+socket.on('connect', () => {
+    console.log('Socket.IO conectado!');
+});
+
+socket.on('connect_error', (erro) => {
+    console.error('Erro de conexão:', erro);
+});
+
+socket.on('mqttData', (data) => {
+    console.log('Dados recebidos:', data);
+});
+
 const container = document.getElementById('sensores');
 const detalheBox = document.getElementById('conteudoDetalhes');
 
@@ -104,7 +116,7 @@ function renderizarSensores() {
             .toUpperCase();
 
         card.innerHTML = `
-            <h2>📡 ${nomeFormatado}</h2>
+            <h2>${nomeFormatado}</h2>
             <div>
                 <h2>📍 Local: ${payload?.local || 'N/A'}</h2>
             </div>
@@ -141,7 +153,7 @@ function mostrarDetalhes(id) {
             <div class="${classe}">
                 <div class="detalhe-header">
                     <span>
-                        📍 ${payload?.local || 'N/A'}
+                        ${payload?.local || 'N/A'}
                     </span>
 
                     <span class="detalhe-temperatura">

@@ -1,172 +1,86 @@
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-/* Layout principal */
+/* Layout sem margens externas; altura do header definida pelo conteúdo. */
 main {
-    display: flex;
-    min-height: calc(100vh - 80px);
-    height: auto;
-}
-
-/* Área dos sensores */
-#sensores {
-    flex: 2;
-    padding: 1.5rem;
-    color: var(--text-color-primary);
-    background-color: var(--brand-color-terciary);
-
+    flex: 1;
     display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(250px, 100%), 1fr)
-    );
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+#sensores {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    background: var(--bg-color);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
     align-content: start;
     gap: 1rem;
-
-    min-width: 0;
-    overflow: visible;
 }
-
-/* Área de detalhes */
-#detalhes {
-    background: #1e293b;
-    padding: 1rem;
-}
-
-#detalhes h2 {
-    color: var(--brand-color-terciary);
-}
-
-#detalhes h3 {
-    color: var(--text-color-primary);
-}
-
-p {
-    color: inherit;
-}
-
-/* Cards dos sensores */
-.card {
-    background: #1e293b;
-    border-radius: 12px;
-    padding: 20px;
-    cursor: pointer;
-    transition: transform 0.2s;
-    border-left: 6px solid var(--ok-state-color);
-}
-
-.card.alerta {
-    border-left-color: var(--danger-state-color);
-}
-
-.card.offline,
-.card.offline.alerta {
-    border-left-color: var(--offline-state-color);
-}
-
-.card:hover {
-    transform: scale(1.02);
-}
-
-.card h2 {
-    margin-bottom: 15px;
-}
-
-/* Horário e data do sensor */
-.status {
-    margin-top: 10px;
-    font-weight: bold;
-}
-
-/* Histórico de leituras */
-.detalhe-box {
-    background-color: var(--brand-color-terciary);
-    color: var(--text-color-primary);
-    border-left: 5px solid var(--ok-state-color);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.detalhe-box:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.10);
-}
-
-/* Cores dos estados do histórico */
-.detalhe-box.alerta {
-    border-left-color: var(--danger-state-color);
-}
-
-.detalhe-box.offline,
-.detalhe-box.offline.alerta {
-    border-left-color: var(--offline-state-color);
-}
-
-/* Cabeçalho dos detalhes */
-.detalhe-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-weight: 600;
-}
-
-/* Temperatura */
-.detalhe-temperatura {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--ok-state-color);
-}
-
-.detalhe-box.alerta .detalhe-temperatura {
-    color: var(--danger-state-color);
-}
-
-.detalhe-box.offline .detalhe-temperatura {
-    color: var(--offline-state-color);
-}
-
-/* Informações do alerta */
-.detalhe-alerta {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    background-color: var(--brand-color-terciary);
-    padding: 10px;
-    border-radius: 6px;
-}
-
-.detalhe-alerta strong {
-    color: var(--text-color-primary);
-}
-
-.detalhe-box.alerta .detalhe-alerta strong {
-    color: var(--danger-state-color);
-}
-
-.detalhe-box.offline .detalhe-alerta strong {
-    color: var(--offline-state-color);
-}
-
-/* Data e horário do histórico */
-.detalhe-data {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+#sensores:empty::before {
+    content: 'Aguardando dados dos sensores…';
+    grid-column: 1 / -1;
     color: var(--text-color-secondary);
-    font-size: 0.85rem;
+    padding: 1.25rem;
+    border: 1px dashed #a8cbd9;
+    border-radius: 12px;
+    background: white;
+}
+#detalhes {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    background: #e4f3f9;
+    border-left: 1px solid var(--stroke-color);
+    overflow-wrap: anywhere;
+}
+#detalhes > strong {
+    display: block;
+    font-size: 1.25rem;
+    color: var(--brand-color-terciary);
+    padding-bottom: .85rem;
+    border-bottom: 1px solid #b9d9e6;
+}
+#conteudoDetalhes { display: grid; gap: .85rem; margin-top: 1rem; }
+#conteudoDetalhes > br { display: none; }
+#conteudoDetalhes:empty::before {
+    content: 'Selecione um sensor para visualizar o histórico de leituras.';
+    font-size: .9rem;
+    color: var(--text-color-secondary);
+}
+.card, .detalhe-box {
+    --estado: var(--ok-state-color);
+    min-width: 0;
+    background: var(--surface-color);
+    border: 1px solid var(--stroke-color);
+    border-left: 5px solid var(--estado);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #03465c0c;
+    overflow-wrap: anywhere;
+    transition: transform .2s, box-shadow .2s;
+}
+.card { padding: 1.25rem; cursor: pointer; }
+.card.alerta, .detalhe-box.alerta { --estado: var(--danger-state-color); }
+.card.offline, .card.offline.alerta, .detalhe-box.offline, .detalhe-box.offline.alerta { --estado: var(--offline-state-color); }
+.card h2 { font-size: 1.05rem; margin-bottom: .75rem; }
+.card div h2 { font-size: .9rem; font-weight: 500; color: var(--text-color-secondary); margin: 0; }
+.status { margin-top: .65rem; font-weight: 700; }
+.detalhe-box { padding: 1rem; display: flex; flex-direction: column; gap: .85rem; }
+.detalhe-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; font-weight: 600; }
+.detalhe-temperatura { font-size: 1.2rem; font-weight: 700; color: #166534; }
+.detalhe-alerta { display: flex; flex-direction: column; gap: .2rem; background: #f0f7fa; padding: .65rem .8rem; border-radius: 8px; }
+.detalhe-alerta > span { color: var(--text-color-secondary); font-size: .8rem; }
+.detalhe-alerta strong { color: #166534; font-size: .9rem; }
+.detalhe-box.alerta .detalhe-temperatura, .detalhe-box.alerta .detalhe-alerta strong { color: #b91c1c; }
+.detalhe-box.alerta .detalhe-alerta { background: #fef2f2; }
+.detalhe-box.offline .detalhe-temperatura, .detalhe-box.offline .detalhe-alerta strong { color: #92400e; }
+.detalhe-box.offline .detalhe-alerta { background: #fffbeb; }
+.detalhe-data { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; color: var(--text-color-secondary); font-size: .8rem; }
+@media (hover: hover) {
+    .card:hover, .detalhe-box:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #03465c18; }
+}
+@media (max-width: 760px) {
+    main { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    #detalhes { border-left: 0; border-top: 1px solid var(--stroke-color); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card, .detalhe-box { transition: none; transform: none !important; }
 }
