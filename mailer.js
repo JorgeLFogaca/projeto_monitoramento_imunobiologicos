@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
 async function sendAlertEmail(assunto, mensagem) {
     try {
         const info = await transporter.sendMail({
-            from: `"Monitor de Vacinas" <${process.env.GMAIL_USER}>`,
+            from: `"Monitor de Câmaras Frias" <${process.env.GMAIL_USER}>`,
             to: process.env.ALERT_EMAIL,
             subject: assunto,
             text: mensagem,
@@ -23,7 +23,7 @@ async function sendAlertEmail(assunto, mensagem) {
                     <h2 style="color:red;">🚨 ALERTA CRÍTICO</h2>
                     <p>${mensagem}</p>
                     <hr>
-                    <p>Sistema de Monitoramento de Vacinas</p>
+                    <p>Sistema de Monitoramento de Câmaras Frias</p>
                 </div>
             `
         });

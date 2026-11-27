@@ -5,7 +5,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const mqtt = require('mqtt');
 
-// const { sendAlertEmail } = require('./mailer');
+const { sendAlertEmail } = require('./mailer');
 
 const app = express();
 const server = http.createServer(app);
@@ -36,7 +36,8 @@ mqttClient.on('connect', () => {
 });
 
 const alertasEnviados = {};
-mqttClient.on('message', (topic, message) => {
+
+mqttClient.on('message', async (topic, message) => {
 
     const msgStr = message.toString();
 
@@ -60,9 +61,53 @@ mqttClient.on('message', (topic, message) => {
         data: agora.toLocaleDateString('pt-BR')
     };
 
+    // Atualiza o painel imediatamente
     io.emit('mqttData', payload);
+
+    // Processa somente mensagens de temperatura
+    if (tipoDado !== 'temp') return;
+
+    let payloadJson;
+
+    try {
+        payloadJson = JSON.parse(msgStr);
+    } catch {
+        console.error('JSON inválido:', msgStr);
+        return;
+    }
+
+    // Verifica se existe um alerta
+    if (payloadJson?.alerta && payloadJson.alerta !== 'NORMAL') {
+
+        // Evita o envio repetitivo de e-mails
+        if (!alertasEnviados[sensorId]) {
+
+            alertasEnviados[sensorId] = true;
+
+            try {
+                await sendAlertEmail(
+                    '🚨 ALERTA DE TEMPERATURA',
+                    `
+Local: ${payloadJson.local}
+Temperatura: ${payloadJson.temp}°C
+Alerta: ${payloadJson.alerta}
+Data: ${payload.data}
+Horário: ${payload.horario}
+                    `
+                );
+
+            } catch (erro) {
+                console.error('Erro ao enviar e-mail:', erro);
+            }
+        }
+
+    } else if (payloadJson?.alerta === 'NORMAL') {
+
+        // Permite um novo alerta quando a temperatura normalizar
+        alertasEnviados[sensorId] = false;
+    }
 });
 
-server.listen(3000, () => {
+server.listen(3000, '0.0.0.0', () => {
     console.log('🌐 Servidor rodando em http://localhost:3000');
 });
