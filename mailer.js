@@ -21,7 +21,7 @@ async function sendAlertEmail(assunto, mensagem) {
             html: `
                 <div style="font-family: Arial; padding:20px;">
                     <h2 style="color:red;">🚨 ALERTA CRÍTICO</h2>
-                    <p>${mensagem}</p>
+                    <p style="white-space: pre-line;">${mensagem}</p>
                     <hr>
                     <p>Sistema de Monitoramento de Câmaras Frias</p>
                 </div>

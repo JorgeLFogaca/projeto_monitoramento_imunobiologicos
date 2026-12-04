@@ -35,9 +35,12 @@ mqttClient.on('connect', () => {
     });
 });
 
+// Armazenamento e controle dos alertas
 const alertasEnviados = {};
+const statusSensores = {};
+const locaisSensores = {};
 
-mqttClient.on('message', async (topic, message) => {
+mqttClient.on('message', async (topic, message, packet) => {
 
     const msgStr = message.toString();
 
@@ -64,20 +67,86 @@ mqttClient.on('message', async (topic, message) => {
     // Atualiza o painel imediatamente
     io.emit('mqttData', payload);
 
-    // Processa somente mensagens de temperatura
+    // =========================================
+    // ALERTAS DE DESCONEXÃO
+    // =========================================
+
+    if (tipoDado === 'status') {
+
+        const statusAtual = msgStr.trim().toUpperCase();
+        const statusAnterior = statusSensores[sensorId];
+
+        if (statusAtual !== 'ONLINE' &&
+            statusAtual !== 'OFFLINE') {
+            return;
+        }
+
+        // Atualiza o estado do sensor
+        statusSensores[sensorId] = statusAtual;
+
+        // Ignora notificações de mensagens retidas
+        // recebidas ao se inscrever no broker
+        if (packet.retain) return;
+
+        // Envia somente na transição ONLINE → OFFLINE
+        if (statusAnterior === 'ONLINE' &&
+            statusAtual === 'OFFLINE') {
+
+            try {
+
+                await sendAlertEmail(
+                    '🚨 ALERTA DE SENSOR OFFLINE',
+                    `
+Local: ${locaisSensores[sensorId] || 'Local não identificado'}
+Status: OFFLINE
+Data: ${payload.data}
+Horário: ${payload.horario}
+
+Possível interrupção de energia elétrica ou falha de comunicação com o dispositivo.
+                    `
+                );
+
+            } catch (erro) {
+
+                console.error(
+                    'Erro ao enviar alerta offline:', erro
+                );
+
+            }
+        }
+
+        return;
+    }
+
+    // =========================================
+    // ALERTAS DE TEMPERATURA
+    // =========================================
+
     if (tipoDado !== 'temp') return;
 
     let payloadJson;
 
     try {
+
         payloadJson = JSON.parse(msgStr);
+
     } catch {
+
         console.error('JSON inválido:', msgStr);
         return;
+
     }
 
-    // Verifica se existe um alerta
-    if (payloadJson?.alerta && payloadJson.alerta !== 'NORMAL') {
+    // Armazena o local associado ao sensor
+    if (payloadJson?.local) {
+
+        locaisSensores[sensorId] = payloadJson.local;
+
+    }
+
+    // Verifica se existe um alerta de temperatura
+    if (payloadJson?.alerta &&
+        payloadJson.alerta !== 'NORMAL') {
 
         // Evita o envio repetitivo de e-mails
         if (!alertasEnviados[sensorId]) {
@@ -85,6 +154,7 @@ mqttClient.on('message', async (topic, message) => {
             alertasEnviados[sensorId] = true;
 
             try {
+
                 await sendAlertEmail(
                     '🚨 ALERTA DE TEMPERATURA',
                     `
@@ -97,17 +167,25 @@ Horário: ${payload.horario}
                 );
 
             } catch (erro) {
-                console.error('Erro ao enviar e-mail:', erro);
+
+                alertasEnviados[sensorId] = false;
+
+                console.error(
+                    'Erro ao enviar e-mail:', erro
+                );
+
             }
         }
 
     } else if (payloadJson?.alerta === 'NORMAL') {
 
-        // Permite um novo alerta quando a temperatura normalizar
+        // Permite um novo alerta após a normalização
         alertasEnviados[sensorId] = false;
+
     }
 });
 
+// Inicialização do servidor
 server.listen(3000, '0.0.0.0', () => {
     console.log('🌐 Servidor rodando em http://localhost:3000');
 });
